@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PassGen - Password Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #fafafa;
+            color: #1a1a1a;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .logo {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .tagline {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #999;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .password-display {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        #generatedPassword {
+            flex: 1;
+            padding: 16px;
+            border: 2px solid #000;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+            word-break: break-all;
+        }
+
+        .btn {
+            padding: 16px 24px;
+            background: #000;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            background: #333;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #000;
+            border: 1px solid #e0e0e0;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .control-group {
+            margin-bottom: 20px;
+        }
+
+        .control-label {
+            display: block;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #999;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .length-control {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            height: 6px;
+            border-radius: 3px;
+            background: #e0e0e0;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #000;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #000;
+            cursor: pointer;
+            border: none;
+        }
+
+        .length-display {
+            font-size: 18px;
+            font-weight: 700;
+            min-width: 40px;
+            text-align: right;
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #000;
+        }
+
+        .checkbox-label {
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .strength-meter {
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .strength-bar {
+            height: 100%;
+            width: 0%;
+            background: #d32f2f;
+            transition: all 0.3s ease;
+        }
+
+        .strength-bar.medium {
+            background: #fbc02d;
+            width: 50%;
+        }
+
+        .strength-bar.strong {
+            background: #388e3c;
+            width: 100%;
+        }
+
+        .strength-text {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .save-section {
+            display: flex;
+            gap: 10px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #000;
+        }
+
+        .saved-passwords {
+            margin-top: 20px;
+        }
+
+        .password-item {
+            background: #f9f9f9;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .password-item-info {
+            flex: 1;
+        }
+
+        .password-item-label {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .password-item-value {
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #666;
+            letter-spacing: 1px;
+            word-break: break-all;
+        }
+
+        .password-item-actions {
+            display: flex;
+            gap: 8px;
+            margin-left: 10px;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+            border: 1px solid #e0e0e0;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-small:hover {
+            border-color: #000;
+            background: #f5f5f5;
+        }
+
+        .btn-small.delete:hover {
+            border-color: #d32f2f;
+            color: #d32f2f;
+            background: #ffebee;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .copy-feedback {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #000;
+            color: white;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            animation: slideUp 0.3s ease;
+            z-index: 1000;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .card {
+                padding: 20px;
+            }
+
+            header {
+                margin-bottom: 30px;
+            }
+
+            .logo {
+                font-size: 24px;
+            }
+
+            .checkbox-group {
+                grid-template-columns: 1fr;
+            }
+
+            .password-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .password-item-actions {
+                margin-left: 0;
+                margin-top: 10px;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">passgen</div>
+            <div class="tagline">Strong passwords, instantly</div>
+        </header>
+
+        <div class="card">
+            <div class="section-title">Generate Password</div>
+
+            <div class="password-display">
+                <input type="text" id="generatedPassword" value="Click 'Generate'" readonly>
+                <button class="btn" onclick="generatePassword()">Generate</button>
+            </div>
+
+            <div class="control-group">
+                <label class="control-label">Length</label>
+                <div class="length-control">
+                    <input type="range" id="lengthSlider" min="8" max="64" value="16" oninput="updateLength()">
+                    <span class="length-display" id="lengthDisplay">16</span>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label class="control-label">Character Types</label>
+                <div class="checkbox-group">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="uppercase" checked>
+                        <label class="checkbox-label" for="uppercase">A-Z</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="lowercase" checked>
+                        <label class="checkbox-label" for="lowercase">a-z</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="numbers" checked>
+                        <label class="checkbox-label" for="numbers">0-9</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="symbols" checked>
+                        <label class="checkbox-label" for="symbols">!@#$%^&*</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label class="control-label">Strength</label>
+                <div class="strength-meter">
+                    <div class="strength-bar strong" id="strengthBar"></div>
+                </div>
+                <div class="strength-text" id="strengthText">Strong</div>
+            </div>
+
+            <div class="control-group">
+                <label class="control-label">Save This Password</label>
+                <div class="save-section">
+                    <input type="text" id="passwordLabel" placeholder="Label (e.g., Gmail, GitHub)">
+                    <button class="btn" onclick="savePassword()">Save</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="section-title">Saved Passwords</div>
+            <div class="saved-passwords" id="savedPasswordsList">
+                <div class="empty-state">No saved passwords yet</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const charSets = {
+            uppercase: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+            lowercase: 'abcdefghijklmnopqrstuvwxyz',
+            numbers: '0123456789',
+            symbols: '!@#$%^&*()_+-=[]{}|;:,.<>?'
+        };
+
+        let savedPasswords = JSON.parse(localStorage.getItem('savedPasswords')) || [];
+
+        function generatePassword() {
+            const length = parseInt(document.getElementById('lengthSlider').value);
+            const useUppercase = document.getElementById('uppercase').checked;
+            const useLowercase = document.getElementById('lowercase').checked;
+            const useNumbers = document.getElementById('numbers').checked;
+            const useSymbols = document.getElementById('symbols').checked;
+
+            let chars = '';
+            if (useUppercase) chars += charSets.uppercase;
+            if (useLowercase) chars += charSets.lowercase;
+            if (useNumbers) chars += charSets.numbers;
+            if (useSymbols) chars += charSets.symbols;
+
+            if (chars.length === 0) {
+                alert('Select at least one character type');
+                return;
+            }
+
+            let password = '';
+            for (let i = 0; i < length; i++) {
+                password += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+
+            document.getElementById('generatedPassword').value = password;
+            updateStrength(password);
+        }
+
+        function updateLength() {
+            const length = document.getElementById('lengthSlider').value;
+            document.getElementById('lengthDisplay').textContent = length;
+            generatePassword();
+        }
+
+        function updateStrength(password) {
+            const length = password.length;
+            const hasUppercase = /[A-Z]/.test(password);
+            const hasLowercase = /[a-z]/.test(password);
+            const hasNumbers = /[0-9]/.test(password);
+            const hasSymbols = /[!@#$%^&*()_+\-=\[\]{}|;:,.<>?]/.test(password);
+
+            let strength = 0;
+            if (length >= 8) strength++;
+            if (length >= 12) strength++;
+            if (hasUppercase && hasLowercase) strength++;
+            if (hasNumbers) strength++;
+            if (hasSymbols) strength++;
+
+            const bar = document.getElementById('strengthBar');
+            const text = document.getElementById('strengthText');
+
+            if (strength <= 2) {
+                bar.className = 'strength-bar';
+                text.textContent = 'Weak';
+            } else if (strength <= 3) {
+                bar.className = 'strength-bar medium';
+                text.textContent = 'Medium';
+            } else {
+                bar.className = 'strength-bar strong';
+                text.textContent = 'Strong';
+            }
+        }
+
+        function savePassword() {
+            const password = document.getElementById('generatedPassword').value;
+            const label = document.getElementById('passwordLabel').value.trim();
+
+            if (!label) {
+                alert('Enter a label for this password');
+                return;
+            }
+
+            if (password === 'Click \'Generate\'' || password.length === 0) {
+                alert('Generate a password first');
+                return;
+            }
+
+            const entry = {
+                id: Date.now(),
+                label: label,
+                password: password,
+                created: new Date().toLocaleString()
+            };
+
+            savedPasswords.unshift(entry);
+            localStorage.setItem('savedPasswords', JSON.stringify(savedPasswords));
+            document.getElementById('passwordLabel').value = '';
+            renderSavedPasswords();
+            showFeedback('Password saved');
+        }
+
+        function renderSavedPasswords() {
+            const list = document.getElementById('savedPasswordsList');
+
+            if (savedPasswords.length === 0) {
+                list.innerHTML = '<div class="empty-state">No saved passwords yet</div>';
+                return;
+            }
+
+            list.innerHTML = savedPasswords.map(item => `
+                <div class="password-item">
+                    <div class="password-item-info">
+                        <div class="password-item-label">${item.label}</div>
+                        <div class="password-item-value">${item.password}</div>
+                        <div style="font-size: 11px; color: #ccc; margin-top: 4px;">${item.created}</div>
+                    </div>
+                    <div class="password-item-actions">
+                        <button class="btn-small" onclick="copyPassword('${item.password}')">Copy</button>
+                        <button class="btn-small delete" onclick="deletePassword(${item.id})">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function copyPassword(password) {
+            navigator.clipboard.writeText(password);
+            showFeedback('✓ Copied');
+        }
+
+        function deletePassword(id) {
+            savedPasswords = savedPasswords.filter(p => p.id !== id);
+            localStorage.setItem('savedPasswords', JSON.stringify(savedPasswords));
+            renderSavedPasswords();
+        }
+
+        function showFeedback(text) {
+            const feedback = document.createElement('div');
+            feedback.className = 'copy-feedback';
+            feedback.textContent = text;
+            document.body.appendChild(feedback);
+            setTimeout(() => feedback.remove(), 2000);
+        }
+
+        // Initialize
+        generatePassword();
+        renderSavedPasswords();
+    </script>
+</body>
+</html>
